@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سامانه رابطین و سرگروه‌ها</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0d3326; --deep:#14583f; --em:#1f9d6b; --leaf:#7fd1a0; --lime:#c4ec7a; --mint:#e8f6ee; --mist:#f3faf6; --paper:#fff; --line:#d5eadd; --muted:#5d7a6c; --warn:#c2412d;
+  --r:22px;
+}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font-family:Vazirmatn,Tahoma,sans-serif;color:var(--ink);background:var(--mist);overflow-x:hidden;line-height:1.7}
+body::before,body::after{content:"";position:fixed;z-index:-1;border-radius:50%;filter:blur(60px);opacity:.55}
+body::before{width:420px;height:420px;background:var(--lime);top:-140px;left:-120px;animation:drift 14s ease-in-out infinite alternate}
+body::after{width:480px;height:480px;background:var(--leaf);bottom:-200px;right:-160px;animation:drift 18s ease-in-out infinite alternate-reverse}
+@keyframes drift{to{transform:translate(60px,40px) scale(1.15)}}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0}
+:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+
+.app{max-width:1280px;margin:0 auto;padding:18px;display:grid;gap:16px;grid-template-rows:auto 1fr;min-height:100%}
+header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:linear-gradient(120deg,var(--deep),var(--em));color:#fff;padding:16px 22px;border-radius:var(--r);box-shadow:0 14px 34px -16px rgba(20,88,63,.7)}
+.logo{width:46px;height:46px;border-radius:15px;background:var(--lime);display:grid;place-items:center;transform:rotate(-8deg)}
+.logo svg{width:26px;height:26px}
+header h1{font-size:1.25rem;font-weight:800;line-height:1.3}
+header small{opacity:.8;font-weight:300}
+.stats{display:flex;gap:10px;margin-inline-start:auto;flex-wrap:wrap}
+.stat{background:rgba(255,255,255,.14);border-radius:14px;padding:6px 14px;text-align:center;min-width:76px}
+.stat b{display:block;font-size:1.25rem;font-weight:800}
+.stat span{font-size:.75rem;opacity:.85}
+.hbtn{background:rgba(255,255,255,.18);color:#fff;border-radius:12px;padding:8px 12px;font-size:.85rem;transition:.2s}
+.hbtn:hover{background:rgba(255,255,255,.3)}
+
+main{display:grid;grid-template-columns:370px 1fr;gap:16px;min-height:0}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 10px 30px -22px rgba(20,88,63,.6)}
+.list{display:flex;flex-direction:column;overflow:hidden;max-height:calc(100vh - 140px);position:sticky;top:16px}
+.tools{padding:14px;display:grid;gap:10px;border-bottom:1px solid var(--line)}
+.search{position:relative}
+.search input{width:100%;border:2px solid var(--line);background:var(--mist);border-radius:14px;padding:10px 40px 10px 12px;transition:.2s}
+.search input:focus{border-color:var(--em);background:#fff;outline:0}
+.search svg{position:absolute;right:12px;top:50%;translate:0 -50%;width:18px;color:var(--muted)}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);background:var(--mint);border-radius:12px;padding:4px;position:relative}
+.seg button{background:transparent;padding:6px;border-radius:9px;font-size:.85rem;color:var(--muted);transition:.2s;position:relative;z-index:1}
+.seg button.on{background:#fff;color:var(--deep);font-weight:600;box-shadow:0 2px 8px -3px rgba(0,0,0,.25)}
+.add{background:var(--em);color:#fff;border-radius:14px;padding:11px;font-weight:600;transition:.2s;display:flex;gap:8px;align-items:center;justify-content:center}
+.add:hover{background:var(--deep);transform:translateY(-1px)}
+.people{overflow:auto;padding:8px;display:grid;gap:6px;align-content:start}
+.p{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;padding:10px;border-radius:16px;background:transparent;text-align:right;border:2px solid transparent;transition:.2s;animation:in .35s both}
+@keyframes in{from{opacity:0;transform:translateX(14px)}}
+.p:hover{background:var(--mist)}
+.p.sel{background:var(--mint);border-color:var(--leaf)}
+.av{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,var(--leaf),var(--em));color:#fff;display:grid;place-items:center;font-weight:800}
+.p.s .av{background:linear-gradient(135deg,var(--deep),#0c2e22);color:var(--lime)}
+.p b{display:block;font-weight:600;line-height:1.3}
+.p small{color:var(--muted);font-size:.78rem}
+.p.pend .chip{background:var(--lime);color:var(--ink)}
+.chip{font-size:.72rem;padding:2px 10px;border-radius:99px;background:var(--mint);color:var(--deep);font-weight:600}
+.p.s .chip{background:var(--deep);color:var(--lime)}
+.bar{height:4px;border-radius:9px;background:var(--line);margin-top:5px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--em);transition:width .5s}
+.empty{text-align:center;color:var(--muted);padding:34px 14px}
+.empty svg{width:70px;margin-bottom:8px;animation:sway 3s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes sway{50%{rotate:6deg}}
+
+.detail{padding:0;overflow:hidden;min-height:480px}
+.hero{display:grid;grid-template-columns:auto 1fr auto;gap:20px;align-items:center;padding:22px;background:linear-gradient(180deg,var(--mint),#fff)}
+.ring{position:relative;width:116px;height:116px}
+.ring svg{width:100%;height:100%;rotate:-90deg}
+.ring circle{fill:none;stroke-width:10;stroke-linecap:round}
+.ring .bg{stroke:var(--line)}
+.ring .fg{stroke:var(--em);stroke-dasharray:314;stroke-dashoffset:314;transition:stroke-dashoffset .9s cubic-bezier(.3,.9,.3,1)}
+.ring div{position:absolute;inset:0;display:grid;place-items:center;font-weight:800;font-size:1.4rem}
+.ring div small{display:block;font-size:.7rem;font-weight:300;color:var(--muted);margin-top:-8px}
+.info h2{font-size:1.45rem;font-weight:800;line-height:1.3}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.fact{background:#fff;border:1px solid var(--line);border-radius:12px;padding:3px 12px;font-size:.84rem}
+.fact span{color:var(--muted)}
+.acts{display:flex;flex-direction:column;gap:8px}
+.ibtn{background:#fff;border:1px solid var(--line);border-radius:12px;padding:7px 14px;font-size:.85rem;transition:.2s}
+.ibtn:hover{border-color:var(--em);color:var(--em)}
+.ibtn.del:hover{border-color:var(--warn);color:var(--warn)}
+
+.path{display:flex;align-items:center;gap:0;padding:0 22px 6px}
+.step{flex:1;text-align:center;position:relative;padding:12px 8px 0}
+.step button{width:100%;background:#fff;border:2px solid var(--line);border-radius:16px;padding:10px;transition:.25s;font-weight:600}
+.step button small{display:block;font-weight:300;color:var(--muted);font-size:.75rem}
+.step.on button{background:var(--em);color:#fff;border-color:var(--em);box-shadow:0 10px 20px -12px var(--deep)}
+.step.on button small{color:#e4fff0}
+.step.done button{border-color:var(--leaf)}
+.link{width:46px;height:4px;border-radius:9px;background:var(--line);margin-top:12px;position:relative;overflow:hidden}
+.link.fill::after{content:"";position:absolute;inset:0;background:var(--em);animation:grow .8s both;transform-origin:right}
+@keyframes grow{from{scale:0 1}}
+
+.body{padding:10px 22px 26px;display:grid;gap:18px}
+.note{background:var(--mist);border-right:4px solid var(--lime);border-radius:10px;padding:8px 14px;font-size:.84rem;color:var(--muted)}
+.group h3{display:flex;align-items:center;gap:10px;font-size:1rem;margin-bottom:8px}
+.group h3 em{font-style:normal;font-size:.76rem;font-weight:400;color:var(--muted);background:var(--mint);border-radius:99px;padding:1px 10px}
+.group h3 button{margin-inline-start:auto;background:none;color:var(--em);font-size:.78rem;text-decoration:underline;text-underline-offset:3px}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.it{display:flex;align-items:center;gap:11px;padding:10px 12px;border:2px solid var(--line);border-radius:14px;background:#fff;cursor:pointer;transition:.2s;user-select:none;text-align:right;width:100%}
+.it:hover{border-color:var(--leaf)}
+.box{flex:none;width:24px;height:24px;border-radius:8px;border:2px solid var(--leaf);display:grid;place-items:center;transition:.2s}
+.box svg{width:15px;stroke:#fff;fill:none;stroke-width:3;stroke-dasharray:22;stroke-dashoffset:22;transition:.3s}
+.it.on{background:var(--mint);border-color:var(--em)}
+.it.on .box{background:var(--em);border-color:var(--em);animation:pop .35s}
+.it.on .box svg{stroke-dashoffset:0}
+.it.on span{color:var(--deep)}
+@keyframes pop{50%{transform:scale(1.3) rotate(8deg)}}
+.it small{color:var(--muted);display:block;font-size:.74rem;line-height:1.3}
+.placeholder{display:grid;place-items:center;text-align:center;color:var(--muted);min-height:480px;padding:30px}
+.placeholder svg{width:120px;margin-bottom:12px}
+
+dialog{border:0;border-radius:var(--r);padding:0;width:min(520px,94vw);box-shadow:0 30px 70px -20px rgba(0,0,0,.5);margin:auto}
+dialog::backdrop{background:rgba(10,50,35,.5);backdrop-filter:blur(4px)}
+dialog[open]{animation:dlg .3s cubic-bezier(.2,1.2,.4,1)}
+@keyframes dlg{from{opacity:0;transform:translateY(30px) scale(.94)}}
+form{padding:22px;display:grid;gap:14px}
+form h2{font-size:1.2rem}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{display:grid;gap:4px;font-size:.84rem;color:var(--muted)}
+label input{border:2px solid var(--line);border-radius:12px;padding:9px 12px;background:var(--mist);color:var(--ink);direction:ltr;text-align:right;transition:.2s}
+label input.fa{direction:rtl}
+label input:focus{border-color:var(--em);background:#fff;outline:0}
+label input.bad{border-color:var(--warn)}
+.err{color:var(--warn);font-size:.75rem;min-height:0}
+.lv{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lv label{cursor:pointer}
+.lv input{display:none}
+.lv span{border:2px solid var(--line);border-radius:14px;padding:10px;text-align:center;color:var(--ink);font-weight:600;transition:.2s}
+.lv input:checked+span{background:var(--em);border-color:var(--em);color:#fff}
+.fbtns{display:flex;gap:10px;justify-content:flex-end}
+.fbtns .ok{background:var(--em);color:#fff;border-radius:12px;padding:10px 26px;font-weight:600}
+.fbtns .no{background:var(--mint);border-radius:12px;padding:10px 20px}
+
+.toast{position:fixed;bottom:22px;left:50%;translate:-50% 0;background:var(--ink);color:#fff;padding:12px 22px;border-radius:99px;z-index:50;animation:t .4s both;box-shadow:0 12px 30px -10px #000a}
+@keyframes t{from{opacity:0;translate:-50% 30px}}
+.leaf{position:fixed;top:-20px;z-index:60;width:14px;height:20px;border-radius:0 90% 0 90%;pointer-events:none;animation:fall 2.4s ease-in forwards}
+@keyframes fall{to{transform:translate(var(--dx),105vh) rotate(var(--rot));opacity:.9}}
+.back{display:none}
+
+body[data-mode=loading] .app,body[data-mode=loading] #pub,body[data-mode=form] .app,body[data-mode=admin] #pub{display:none}
+#pub{max-width:720px;margin:0 auto;padding:18px}
+.pcard{background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:0 18px 44px -26px rgba(20,88,63,.7);overflow:hidden;animation:dlg .5s both}
+.phero{padding:28px 24px;text-align:center;background:linear-gradient(120deg,var(--deep),var(--em));color:#fff}
+.phero .logo{margin:0 auto 10px}
+.phero h1{font-size:1.4rem;font-weight:800;line-height:1.4}
+.phero p{opacity:.88;font-weight:300}
+.pmsg{padding:22px;text-align:center}
+.ph{font-size:1rem;margin-top:4px}
+.big{width:100%;background:var(--em);color:#fff;border-radius:14px;padding:13px;font-weight:600;font-size:1.05rem;transition:.2s}
+.big:hover{background:var(--deep)}.big:disabled{opacity:.6}
+#pErr{color:var(--warn);font-size:.85rem;text-align:center}
+.thanks{padding:40px 24px;text-align:center;display:grid;gap:10px;justify-items:center}
+.thanks .ok{width:84px;height:84px;border-radius:50%;background:var(--em);display:grid;place-items:center;animation:pop .6s}
+.thanks .ok svg{width:44px;stroke:#fff;fill:none;stroke-width:3;stroke-dasharray:22;stroke-dashoffset:22;animation:ck .6s .3s forwards}
+@keyframes ck{to{stroke-dashoffset:0}}
+.adm .ck{display:flex;gap:6px;align-items:center;color:var(--ink);font-size:.82rem;white-space:nowrap}
+.adm .ck input{width:auto;padding:0;accent-color:var(--em)}
+.fr{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.fr b{min-width:100px}
+.seg.three{grid-template-columns:repeat(3,1fr)}
+#adm{width:min(780px,96vw);max-height:92vh}
+.adm{padding:20px;display:grid;gap:14px}
+.adm h2{font-size:1.2rem}
+.seg.two{grid-template-columns:1fr 1fr}
+.ag{border:2px solid var(--line);border-radius:18px;padding:12px;display:grid;gap:8px;background:var(--mist);animation:in .3s both}
+.agh{display:flex;gap:8px;align-items:center}
+.agh input{flex:1;font-weight:600;background:#fff}
+.ar{display:grid;grid-template-columns:1.4fr 1fr auto auto;gap:8px;align-items:center}
+.ar input,.agh input,.adm label input{border:2px solid var(--line);border-radius:10px;padding:7px 10px;background:#fff;direction:rtl;text-align:right;width:100%}
+.ar input:focus,.agh input:focus{border-color:var(--em);outline:0}
+.sm{background:#fff;border:1px solid var(--line);border-radius:10px;padding:5px 10px;font-size:.82rem;transition:.2s;white-space:nowrap}
+.sm:hover{border-color:var(--em);color:var(--em)}
+.sm.x:hover{border-color:var(--warn);color:var(--warn)}
+.sm.add{background:var(--mint);color:var(--deep);justify-self:start}
+.admfoot{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;position:sticky;bottom:0;background:#fff;padding-top:10px}
+.admfoot .ok{background:var(--em);color:#fff;border-radius:12px;padding:10px 26px;font-weight:600}
+.admfoot .no{background:var(--mint);border-radius:12px;padding:10px 20px}
+.admfoot .rs{background:none;color:var(--warn);text-decoration:underline;font-size:.82rem}
+@media(max-width:600px){.ar{grid-template-columns:1fr auto}.ar input:nth-child(2){grid-column:1/2}}
+@media(max-width:900px){
+  main{grid-template-columns:1fr}
+  .list{position:static;max-height:none}
+  .people{max-height:46vh}
+  .detail{display:none;position:fixed;inset:0;z-index:20;border-radius:0;overflow:auto;animation:in .3s}
+  .detail.show{display:block}
+  .back{display:inline-block;margin:12px 22px 0;background:var(--mint);border-radius:12px;padding:6px 14px}
+  .hero{grid-template-columns:auto 1fr}
+  .acts{grid-column:1/-1;flex-direction:row}
+  .stats{margin:0;width:100%}.stat{flex:1}
+}
+@media(max-width:480px){.row{grid-template-columns:1fr}.hero{padding:16px}.step button small{display:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-mode="loading">
+<div class="app">
+<header>
+  <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#14583f" stroke-width="2.2" stroke-linecap="round"><path d="M5 19C5 10 10 5 20 4c0 10-5 15-14 15"/><path d="M5 19c3-5 6-8 10-10"/></svg></div>
+  <div><h1>سامانه رابطین و سرگروه‌ها</h1><small>ثبت اطلاعات، پیگیری برنامه‌ها و ارتقا</small></div>
+  <div class="stats">
+    <div class="stat"><b id="sAll">۰</b><span>کل افراد</span></div>
+    <div class="stat"><b id="sR">۰</b><span>رابط</span></div>
+    <div class="stat"><b id="sS">۰</b><span>سرگروه</span></div>
+  </div>
+  <button class="hbtn" id="admBtn">مدیریت برنامه</button>
+  <button class="hbtn" id="copyForm">کپی لینک فرم</button>
+  <button class="hbtn" id="exp">دریافت پشتیبان</button>
+  <button class="hbtn" id="impBtn">بازیابی پشتیبان</button>
+  <input type="file" id="imp" accept=".json" hidden>
+  <button class="hbtn" id="logout">خروج</button>
+</header>
+
+<main>
+  <section class="panel list">
+    <div class="tools">
+      <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      <input id="q" type="search" placeholder="جستجو: نام، تلفن یا کد ملی" autocomplete="off"></div>
+      <div class="seg" id="seg"><button data-f="all" class="on">همه</button><button data-f="rabet">رابطین</button><button data-f="sar">سرگروه‌ها</button><button data-f="new">جدید</button></div>
+      <button class="add" id="addBtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>ثبت فرد جدید</button>
+    </div>
+    <div class="people" id="people"></div>
+  </section>
+
+  <section class="panel detail" id="detail"></section>
+</main>
+</div>
+
+<dialog id="dlg">
+<form id="form" method="dialog" novalidate>
+  <h2 id="fTitle">ثبت فرد جدید</h2>
+  <div class="row">
+    <label>نام<input class="fa" id="fFirst" required></label>
+    <label>نام خانوادگی<input class="fa" id="fLast" required></label>
+  </div>
+  <div class="row">
+    <label>شماره تلفن<input id="fPhone" inputmode="numeric" placeholder="09123456789" maxlength="11"><span class="err" id="ePhone"></span></label>
+    <label>کد ملی<input id="fNid" inputmode="numeric" maxlength="10"><span class="err" id="eNid"></span></label>
+  </div>
+  <label>تاریخ تولد (شمسی)<input id="fBirth" inputmode="numeric" placeholder="1385/04/22" maxlength="10"><span class="err" id="eBirth"></span></label>
+  <div class="lv">
+    <label><input type="radio" name="lv" value="rabet" checked><span>رابط</span></label>
+    <label><input type="radio" name="lv" value="sar"><span>سرگروه</span></label>
+  </div>
+  <div class="fbtns"><button type="button" class="no" id="fCancel">انصراف</button><button type="submit" class="ok">ذخیره</button></div>
+</form>
+</dialog>
+
+<dialog id="login"><form id="loginForm" novalidate><h2>ورود مدیر</h2><label>رمز عبور<input id="lpass" type="password" autocomplete="current-password"></label><span class="err" id="lerr"></span><div class="fbtns"><button class="ok" type="submit">ورود</button></div></form></dialog>
+<div id="pub"></div>
+<dialog id="adm"><div class="adm" id="admBody"></div></dialog>
+
+<script>
+/* ---------- داده‌های برنامه ---------- */
+let PLAN = {
+  rabet:{ title:"رابطین", weeks:12, note:"اشتغال به دوره مهارت‌افزایی برای احراز رده کافی است.", groups:[
+    {name:"کتب مطالعاتی (مباحثه در کانون)",items:[["r1","دین به چه دردی می‌خورد؟","۲ جلسه"],["r2","رساله عملیه (احکام نوجوانان)","۴ جلسه"],["r3","داستان راستان","۴ جلسه"],["r4","خادم ارباب کیست؟","۲ جلسه"]]},
+    {name:"مطالعه شخصی",items:[["r5","تنها برای لبخند"]]},
+    {name:"بازدیدها",items:[["r6","منزل امام در جماران"],["r7","کاخ سعدآباد"]]},
+    {name:"دیدارها",items:[["r8","خانواده شهدای محله"]]},
+    {name:"کلاس‌ها",items:[["r9","پرسش و پاسخ احکام شرعی","۲ جلسه"],["r10","مهارت خادمی (اجرایی، رسانه، حسابداری و…)","در اختیار اساتید"],["r11","روخوانی و روانخوانی قرآن","۲ جلسه"],["r12","روش مطالعه و کتابخوانی","۲ جلسه"],["r13","آداب معاشرت مؤثر اجتماعی","۲ جلسه"],["r14","آداب حضور در هیات","۱ جلسه"]]},
+    {name:"فیلم‌ها",items:[["r15","فیلم‌های سال","بر اساس تولیدات سینمایی هر سال و متناسب با آموزش‌ها"]]}
+  ]},
+  sar:{ title:"سرگروه‌ها", weeks:14, note:"در هر جلسه حلقه، یک صوت از شرح اربعین حدیث استاد محتشم و پنج حدیث مباحثه می‌شود.", groups:[
+    {name:"کتب مطالعاتی (مباحثه در کانون)",items:[["s1","ترجمه آداب المتعلمین","۲ جلسه"],["s2","جوان و انتخاب بزرگ","۲ جلسه"],["s3","سیره ائمه اطهار علیهم السلام","۴ جلسه"],["s4","خاطرات مستر همفر","۲ جلسه"],["s5","به سوی بی‌نهایت","۴ جلسه"]]},
+    {name:"مطالعه شخصی",items:[["s6","عبدصالح"]]},
+    {name:"بازدیدها",items:[["s7","باغ موزه دفاع مقدس"],["s8","بهشت زهرا (س)"],["s9","رصدخانه تهران"],["s10","منزل امام در قم"]]},
+    {name:"دیدارها",items:[["s11","خانواده شهدای شاخص"],["s12","یکی از مسئولین منطقه‌ای"]]},
+    {name:"کلاس‌ها",items:[["s13","تاریخ ائمه علیهم السلام","۴ جلسه"],["s14","آشنایی با هوش مصنوعی","۱ جلسه"],["s15","کارگاه ارتباطی","۳ جلسه"],["s16","پرسش و پاسخ اعتقادی","۱ جلسه"],["s17","مهارت کار در منزل","۱ جلسه"],["s18","آداب معاشرت اسلامی","۱ جلسه"],["s19","آشنایی با نجوم","۲ جلسه"],["s20","آشنایی با اساسنامه مهدی یاران","۱ جلسه"]]}
+  ]}
+};
+PLAN.form={title:"فرم ثبت‌نام رابطین و سرگروه‌ها",intro:"اطلاعات خود را وارد کنید و برنامه‌هایی که تا امروز انجام داده‌اید را تیک بزنید.",phone:{show:true,req:true},nid:{show:true,req:true},birth:{show:true,req:false}};
+const DEFAULT_PLAN = JSON.parse(JSON.stringify(PLAN));
+const ids = k => PLAN[k].groups.flatMap(g=>g.items.map(i=>i[0]));
+const LV = {rabet:"رابط", sar:"سرگروه"};
+
+/* ---------- ابزارها ---------- */
+const $ = s => document.querySelector(s);
+const fa = v => String(v).replace(/\d/g,d=>"۰۱۲۳۴۵۶۷۸۹"[d]);
+const en = v => String(v||"").replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d));
+const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm = s => en(s).replace(/ي/g,"ی").replace(/ك/g,"ک").toLowerCase();
+
+/* ---------- ارتباط با Google Apps Script ---------- */
+const API_URL="https://script.google.com/macros/s/AKfycbw1QWbLV-WR_T5oSLYLOO2yD-qPzi2-vUyRb5NCudCFdZrmbSWiRI9Kh5O9pb2w8j0phA/exec";
+const TK="rt_token", tok=()=>sessionStorage.getItem(TK)||"";
+async function api(m,u,b){
+  let action, extra={};
+  if(u==="/api/login"){ action="login"; extra={password:b.password}; }
+  else if(u==="/api/public-config") action="publicConfig";
+  else if(u==="/api/submit"){ action="submit"; extra={body:b}; }
+  else if(u==="/api/people") action="people";
+  else if(u.startsWith("/api/people/")){ action=m==="PUT"?"putPerson":"delPerson"; extra={id:u.split("/").pop(),body:b}; }
+  else if(u==="/api/plan"){ action=m==="PUT"?"putPlan":"getPlan"; extra={body:b}; }
+  if(!/^https:\/\/script\.google(usercontent)?\.com\//.test(API_URL)) throw new Error("آدرس Apps Script هنوز در فایل index.html (متغیر API_URL) تنظیم نشده است");
+  let j; try{ const r=await fetch(API_URL,{method:"POST",body:JSON.stringify({action,token:tok(),...extra})}); j=await r.json(); }
+  catch{ throw new Error("ارتباط با سرور برقرار نشد"); }
+  if(j.status===401){ sessionStorage.removeItem(TK); showLogin(); throw new Error("auth"); }
+  if(j.status!==200) throw Object.assign(new Error(j.error||"خطا در ارتباط با سرور"),{data:j});
+  return j.data;
+}
+const dbAll=()=>api("GET","/api/people");
+const dbPut=p=>api("PUT","/api/people/"+p.id,p);
+const dbDel=id=>api("DELETE","/api/people/"+id);
+const metaGet=()=>api("GET","/api/plan");
+const metaSet=(k,v)=>api("PUT","/api/plan",v);
+
+/* ---------- وضعیت ---------- */
+let people=[], sel=null, filter="all", tab="rabet";
+
+const prog = (p,k) => { const a=ids(k); return a.length?a.filter(i=>p.checks[i]).length/a.length:0; };
+
+function toast(t){
+  document.querySelectorAll(".toast").forEach(e=>e.remove());
+  const e=document.createElement("div"); e.className="toast"; e.textContent=t; document.body.append(e);
+  setTimeout(()=>e.remove(),2800);
+}
+function leaves(){
+  for(let i=0;i<34;i++){
+    const l=document.createElement("i"); l.className="leaf";
+    l.style.cssText=`left:${Math.random()*100}vw;background:${["#1f9d6b","#7fd1a0","#c4ec7a","#14583f"][i%4]};--dx:${(Math.random()-.5)*240}px;--rot:${Math.random()*720}deg;animation-delay:${Math.random()*.6}s`;
+    document.body.append(l); setTimeout(()=>l.remove(),3200);
+  }
+}
+
+/* ---------- نمایش لیست ---------- */
+function renderStats(){
+  $("#sAll").textContent=fa(people.length);
+  $("#sR").textContent=fa(people.filter(p=>p.level==="rabet").length);
+  $("#sS").textContent=fa(people.filter(p=>p.level==="sar").length);
+}
+function renderList(){
+  const q=norm($("#q").value.trim());
+  const rows=people.filter(p=>(filter==="all"||(filter==="new"?p.pending:p.level===filter)) &&
+    (!q||norm(p.first+" "+p.last+" "+p.phone+" "+p.nid).includes(q)))
+    .sort((a,b)=>(a.last+a.first).localeCompare(b.last+b.first,"fa"));
+  $("#people").innerHTML = rows.length ? rows.map((p,i)=>`
+    <button class="p ${p.level==="sar"?"s":""} ${p.id===sel?"sel":""} ${p.pending?"pend":""}" data-id="${p.id}" style="animation-delay:${Math.min(i,12)*30}ms">
+      <div class="av">${esc(p.first[0]||"؟")}</div>
+      <div><b>${esc(p.first+" "+p.last)}</b><small>${fa(esc(p.phone||"بدون تلفن"))}</small>
+      <div class="bar"><i style="width:${Math.round(prog(p,p.level)*100)}%"></i></div></div>
+      <span class="chip">${p.pending?"جدید ":""}${LV[p.level]}</span>
+    </button>`).join("") :
+    `<div class="empty"><svg viewBox="0 0 64 64" fill="none" stroke="#1f9d6b" stroke-width="3" stroke-linecap="round"><path d="M32 60V26"/><path d="M32 40C20 40 14 32 14 20c12 0 18 8 18 20z"/><path d="M32 32c0-10 6-16 18-16 0 10-6 16-18 16z"/></svg><p>${people.length?"موردی با این جستجو پیدا نشد.":"هنوز کسی ثبت نشده. با «ثبت فرد جدید» شروع کنید."}</p></div>`;
+  renderStats();
+}
+
+/* ---------- نمایش جزئیات ---------- */
+function renderDetail(animate=true){
+  const el=$("#detail"), p=people.find(x=>x.id===sel);
+  if(!p){ el.classList.remove("show");
+    el.innerHTML=`<div class="placeholder"><div><svg viewBox="0 0 120 120" fill="none" stroke="#7fd1a0" stroke-width="4" stroke-linecap="round"><circle cx="60" cy="60" r="50" stroke="#e8f6ee" stroke-width="10"/><path d="M60 95V50"/><path d="M60 70C40 70 30 58 30 38c20 0 30 12 30 32z"/><path d="M60 56c0-16 10-26 30-26 0 16-10 26-30 26z"/></svg><h3>یک نفر را انتخاب کنید</h3><p>از فهرست، فردی را بزنید تا برنامه‌اش را ببینید و تیک بزنید.</p></div></div>`; return; }
+  el.classList.add("show");
+  const k=tab, pr=prog(p,k), done=ids("rabet").length>0&&ids("rabet").every(i=>p.checks[i]);
+  const gs=PLAN[k].groups.map((g,gi)=>`
+    <div class="group"><h3>${esc(g.name)}<em>${fa(g.items.filter(i=>p.checks[i[0]]).length)} از ${fa(g.items.length)}</em><button data-all="${gi}">${g.items.every(i=>p.checks[i[0]])?"برداشتن همه":"انتخاب همه"}</button></h3>
+    <div class="items">${g.items.map(i=>`<button class="it ${p.checks[i[0]]?"on":""}" data-c="${i[0]}"><span class="box"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span><span>${esc(i[1])}${i[2]?`<small>${esc(i[2])}</small>`:""}</span></button>`).join("")}</div></div>`).join("");
+  el.innerHTML=`
+  <button class="back" id="back">بازگشت به فهرست</button>
+  <div class="hero">
+    <div class="ring"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="50"/><circle class="fg" id="fg" cx="60" cy="60" r="50"/></svg><div><span>${fa(Math.round(pr*100))}٪<small>${PLAN[k].title}</small></span></div></div>
+    <div class="info"><h2>${esc(p.first+" "+p.last)}</h2><div class="facts">
+      <div class="fact"><span>تلفن </span>${fa(esc(p.phone||"—"))}</div>
+      <div class="fact"><span>کد ملی </span>${fa(esc(p.nid||"—"))}</div>
+      <div class="fact"><span>تولد </span>${fa(esc(p.birth||"—"))}</div>
+      <div class="fact"><span>جایگاه فعلی </span><b>${LV[p.level]}</b></div></div></div>
+    <div class="acts"><button class="ibtn" id="edit">ویرایش</button><button class="ibtn del" id="del">حذف</button></div>
+  </div>
+  <div class="path">
+    <div class="step ${k==="rabet"?"on":""} ${done?"done":""}"><button data-t="rabet">رابط<small>${fa(PLAN.rabet.weeks)} هفته</small></button></div>
+    <div class="link ${p.level==="sar"?"fill":""}"></div>
+    <div class="step ${k==="sar"?"on":""}"><button data-t="sar">سرگروه<small>${fa(PLAN.sar.weeks)} هفته</small></button></div>
+  </div>
+  <div class="body">${p.pending?`<div class="note">این فرد از فرم عمومی ثبت‌نام کرده است. <button class="sm add" id="appr">تأیید</button></div>`:""}${PLAN[k].note?`<div class="note">${esc(PLAN[k].note)}</div>`:""}${gs}</div>`;
+  const fg=$("#fg"); requestAnimationFrame(()=>requestAnimationFrame(()=>fg.style.strokeDashoffset=314*(1-pr)));
+}
+
+/* ---------- رویدادها ---------- */
+async function save(p){ await dbPut(p); }
+$("#people").addEventListener("click",e=>{
+  const b=e.target.closest(".p"); if(!b) return;
+  sel=b.dataset.id; tab=people.find(p=>p.id===sel).level; renderList(); renderDetail();
+});
+$("#detail").addEventListener("click",async e=>{
+  const p=people.find(x=>x.id===sel); if(!p) return;
+  const t=e.target.closest("[data-t]"), c=e.target.closest("[data-c]"), a=e.target.closest("[data-all]");
+  if(t){ tab=t.dataset.t; renderDetail(); return; }
+  if(e.target.closest("#back")){ sel=null; renderList(); renderDetail(); return; }
+  if(e.target.closest("#edit")){ openForm(p); return; }
+  if(e.target.closest("#appr")){ p.pending=false; await save(p); renderList(); renderDetail(); toast("تأیید شد"); return; }
+  if(e.target.closest("#del")){
+    if(confirm(`«${p.first} ${p.last}» حذف شود؟ این کار قابل بازگشت نیست.`)){
+      await dbDel(p.id); people=people.filter(x=>x.id!==p.id); sel=null; renderList(); renderDetail(); toast("فرد حذف شد");
+    } return;
+  }
+  if(c){ p.checks[c.dataset.c]=!p.checks[c.dataset.c]; }
+  else if(a){ const g=PLAN[tab].groups[+a.dataset.all], all=g.items.every(i=>p.checks[i[0]]); g.items.forEach(i=>p.checks[i[0]]=!all); }
+  else return;
+  let promoted=false;
+  if(p.level==="rabet" && ids("rabet").length && ids("rabet").every(i=>p.checks[i])){ p.level="sar"; tab="sar"; promoted=true; }
+  await save(p); renderList(); renderDetail();
+  if(promoted){ leaves(); toast(`تبریک! ${p.first} ${p.last} برنامه رابط را کامل کرد و سرگروه شد`); }
+});
+$("#q").addEventListener("input",renderList);
+$("#seg").addEventListener("click",e=>{
+  const b=e.target.closest("button"); if(!b) return;
+  filter=b.dataset.f; document.querySelectorAll("#seg button").forEach(x=>x.classList.toggle("on",x===b)); renderList();
+});
+
+/* ---------- فرم ---------- */
+let editing=null;
+function openForm(p){
+  editing=p||null; $("#fTitle").textContent=p?"ویرایش اطلاعات":"ثبت فرد جدید";
+  $("#fFirst").value=p?.first||""; $("#fLast").value=p?.last||""; $("#fPhone").value=p?.phone||"";
+  $("#fNid").value=p?.nid||""; $("#fBirth").value=p?.birth||"";
+  document.querySelector(`input[name=lv][value=${p?.level||"rabet"}]`).checked=true;
+  document.querySelectorAll(".err").forEach(e=>e.textContent=""); document.querySelectorAll("input.bad").forEach(e=>e.classList.remove("bad"));
+  $("#dlg").showModal(); $("#fFirst").focus();
+}
+$("#addBtn").onclick=()=>openForm();
+$("#fCancel").onclick=()=>$("#dlg").close();
+function nidOk(n){ if(!/^\d{10}$/.test(n)||/^(\d)\1{9}$/.test(n)) return false;
+  const s=[...n].slice(0,9).reduce((a,d,i)=>a+d*(10-i),0)%11, c=+n[9]; return s<2?c===s:c===11-s; }
+$("#form").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const v={first:$("#fFirst").value.trim(),last:$("#fLast").value.trim(),phone:en($("#fPhone").value).trim(),nid:en($("#fNid").value).trim(),birth:en($("#fBirth").value).trim().replace(/-/g,"/")};
+  let ok=true; const bad=(i,m,er)=>{ok=false;$(i).classList.add("bad");$(er).textContent=m;};
+  document.querySelectorAll("input.bad").forEach(x=>x.classList.remove("bad")); document.querySelectorAll(".err").forEach(x=>x.textContent="");
+  if(!v.first){ok=false;$("#fFirst").classList.add("bad");} if(!v.last){ok=false;$("#fLast").classList.add("bad");}
+  if(v.phone&&!/^09\d{9}$/.test(v.phone)) bad("#fPhone","شماره باید ۱۱ رقم و با ۰۹ شروع شود","#ePhone");
+  if(v.nid){ if(!nidOk(v.nid)) bad("#fNid","کد ملی معتبر نیست","#eNid");
+    else if(people.some(p=>p.nid===v.nid&&p.id!==editing?.id)) bad("#fNid","این کد ملی قبلاً ثبت شده","#eNid"); }
+  if(v.birth&&!/^1[2-4]\d\d\/(0?[1-9]|1[0-2])\/(0?[1-9]|[12]\d|3[01])$/.test(v.birth)) bad("#fBirth","قالب درست: ۱۳۸۵/۰۴/۲۲","#eBirth");
+  if(!ok) return;
+  const level=document.querySelector("input[name=lv]:checked").value;
+  const p=editing?Object.assign(editing,v,{level}):{id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),...v,level,checks:{},created:Date.now()};
+  await save(p); if(!editing) people.push(p);
+  sel=p.id; tab=p.level; $("#dlg").close(); renderList(); renderDetail(); toast(editing?"تغییرات ذخیره شد":"فرد جدید ثبت شد");
+});
+
+/* ---------- پشتیبان ---------- */
+$("#exp").onclick=()=>{
+  const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([JSON.stringify(people,null,1)],{type:"application/json"}));
+  a.download=`rabetin-backup-${new Date().toISOString().slice(0,10)}.json`; a.click(); URL.revokeObjectURL(a.href);
+};
+$("#impBtn").onclick=()=>$("#imp").click();
+$("#imp").onchange=async e=>{
+  try{ const arr=JSON.parse(await e.target.files[0].text());
+    if(!Array.isArray(arr)) throw 0;
+    for(const p of arr){ if(p&&p.id&&p.first!==undefined){ p.checks=p.checks||{}; await dbPut(p); } }
+    people=await dbAll(); renderList(); renderDetail(); toast("پشتیبان بازیابی شد");
+  }catch{ toast("فایل پشتیبان معتبر نیست"); }
+  e.target.value="";
+};
+
+/* ---------- مدیریت برنامه ---------- */
+let draft, aTab="rabet";
+const uid = () => "x"+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+const clone = o => JSON.parse(JSON.stringify(o));
+function openAdmin(){ draft=clone(PLAN); renderAdmin(); $("#adm").showModal(); }
+function formSettings(F){
+  const row=(k,t)=>`<div class="fr"><b>${t}</b><label class="ck"><input type="checkbox" data-fs="${k}.show" ${F[k].show?"checked":""}>نمایش در فرم</label><label class="ck"><input type="checkbox" data-fs="${k}.req" ${F[k].req?"checked":""}>اجباری</label></div>`;
+  return `<div class="ag"><label>عنوان فرم<input data-ft="title" value="${esc(F.title)}"></label><label>متن توضیح بالای فرم<input data-ft="intro" value="${esc(F.intro)}"></label></div>
+  <div class="ag"><div class="note">نام، نام خانوادگی و انتخاب رابط یا سرگروه همیشه در فرم هست. موارد چک‌لیست را در تب رابطین و سرگروه‌ها با گزینه «در فرم» انتخاب کنید. مدت دوره، تعداد جلسات و توضیحات هیچ‌وقت در فرم عمومی نمایش داده نمی‌شود.</div>${row("phone","شماره تلفن")}${row("nid","کد ملی")}${row("birth","تاریخ تولد")}</div>`;
+}
+function renderAdmin(){
+  const P=draft[aTab];
+  const tabs=`<div class="seg three">${[["rabet","رابطین"],["sar","سرگروه‌ها"],["form","فرم عمومی"]].map(([k,t])=>`<button data-at="${k}" class="${aTab===k?"on":""}">${t}</button>`).join("")}</div>`;
+  const body=aTab==="form"?formSettings(draft.form):`
+  <div class="row"><label>مدت دوره (هفته)<input data-f="weeks" type="number" min="1" value="${P.weeks}"></label>
+  <label>یادداشت بالای فهرست<input data-f="note" value="${esc(P.note||"")}"></label></div>
+  ${P.groups.map((g,gi)=>`<div class="ag"><div class="agh">
+    <input data-gn="${gi}" value="${esc(g.name)}" placeholder="نام دسته">
+    <button class="sm" data-gup="${gi}" title="بالا">▲</button><button class="sm" data-gdn="${gi}" title="پایین">▼</button><button class="sm x" data-gdel="${gi}">حذف دسته</button></div>
+    ${g.items.map((it,ii)=>`<div class="ar"><input data-in="${gi}.${ii}" value="${esc(it[1])}" placeholder="عنوان (مثلاً نام فیلم)"><input data-is="${gi}.${ii}" value="${esc(it[2]||"")}" placeholder="توضیح یا تعداد جلسه (فقط برای مدیر)"><label class="ck"><input type="checkbox" data-ip="${gi}.${ii}" ${it[3]!==false?"checked":""}>در فرم</label><button class="sm x" data-idel="${gi}.${ii}">حذف</button></div>`).join("")}
+    <button class="sm add" data-iadd="${gi}">+ افزودن مورد</button></div>`).join("")}
+  <button class="sm add" data-addg>+ دسته جدید</button>`;
+  $("#admBody").innerHTML=`<h2>مدیریت برنامه‌ها</h2>${tabs}${body}
+  <div class="admfoot"><button class="rs" data-reset>بازگشت به برنامه اولیه</button><span style="display:flex;gap:10px"><button class="no" data-close>انصراف</button><button class="ok" data-save>ذخیره برنامه</button></span></div>`;
+}
+$("#admBtn").onclick=openAdmin;
+$("#admBody").addEventListener("input",e=>{
+  const t=e.target, d=t.dataset;
+  if(d.fs){ const [k,w]=d.fs.split("."); draft.form[k][w]=t.checked; if(w==="req"&&t.checked) draft.form[k].show=true; return; }
+  if(d.ft){ draft.form[d.ft]=t.value; return; }
+  const P=draft[aTab];
+  if(d.f) P[d.f]=d.f==="weeks"?(+t.value||1):t.value;
+  else if(d.gn!==undefined) P.groups[+d.gn].name=t.value;
+  else if(d.in){ const [g,i]=d.in.split("."); P.groups[+g].items[+i][1]=t.value; }
+  else if(d.is){ const [g,i]=d.is.split("."); P.groups[+g].items[+i][2]=t.value; }
+  else if(d.ip){ const [g,i]=d.ip.split("."); P.groups[+g].items[+i][3]=t.checked; }
+});
+$("#admBody").addEventListener("click",async e=>{
+  const b=e.target.closest("button"); if(!b) return; const d=b.dataset, P=draft[aTab];
+  if(d.at){ aTab=d.at; }
+  else if(d.gup!==undefined){ const i=+d.gup; if(i>0)[P.groups[i-1],P.groups[i]]=[P.groups[i],P.groups[i-1]]; }
+  else if(d.gdn!==undefined){ const i=+d.gdn; if(i<P.groups.length-1)[P.groups[i+1],P.groups[i]]=[P.groups[i],P.groups[i+1]]; }
+  else if(d.gdel!==undefined){ const g=P.groups[+d.gdel]; if(!confirm(`دسته «${g.name||"بدون نام"}» با ${fa(g.items.length)} مورد حذف شود؟`)) return; P.groups.splice(+d.gdel,1); }
+  else if(d.iadd!==undefined){ P.groups[+d.iadd].items.push([uid(),"","",true]); }
+  else if(d.idel!==undefined){ const [g,i]=d.idel.split("."); P.groups[+g].items.splice(+i,1); }
+  else if(d.addg!==undefined){ P.groups.push({name:"",items:[[uid(),"","",true]]}); }
+  else if(d.reset!==undefined){ if(!confirm("تنظیمات این بخش به حالت اولیه برگردد؟")) return; draft[aTab]=clone(DEFAULT_PLAN[aTab]); }
+  else if(d.close!==undefined){ $("#adm").close(); return; }
+  else if(d.save!==undefined){
+    for(const k of ["rabet","sar"]){
+      draft[k].groups.forEach(g=>{ g.name=g.name.trim()||"بدون عنوان"; g.items=g.items.filter(it=>it[1].trim()).map(it=>[it[0],it[1].trim(),(it[2]||"").trim(),it[3]!==false]); });
+      draft[k].groups=draft[k].groups.filter(g=>g.items.length);
+      draft[k].note=(draft[k].note||"").trim();
+    }
+    try{ await metaSet("plan",draft); PLAN=draft; $("#adm").close(); renderList(); renderDetail(); toast("برنامه ذخیره شد"); }catch(err){ if(err.message!=="auth") toast(err.message); }
+    return;
+  }
+  else return;
+  renderAdmin();
+});
+
+/* ---------- ورود مدیر ---------- */
+function showLogin(){ const l=$("#login"); if(!l.open){ l.showModal(); setTimeout(()=>$("#lpass").focus(),60); } }
+$("#login").addEventListener("cancel",e=>e.preventDefault());
+$("#loginForm").addEventListener("submit",async e=>{
+  e.preventDefault(); $("#lerr").textContent="";
+  try{ const r=await api("POST","/api/login",{password:$("#lpass").value}); sessionStorage.setItem(TK,r.token); $("#lpass").value=""; $("#login").close(); startAdmin(); }
+  catch(err){ $("#lerr").textContent=err.message; }
+});
+$("#logout").onclick=()=>{ sessionStorage.removeItem(TK); location.reload(); };
+$("#copyForm").onclick=async()=>{ const u=location.origin+location.pathname+"#/form"; try{ await navigator.clipboard.writeText(u); toast("لینک فرم کپی شد: "+u); }catch{ prompt("لینک فرم عمومی:",u); } };
+
+async function startAdmin(){
+  try{
+    people=await dbAll(); const sp=await metaGet();
+    if(sp&&sp.rabet&&sp.sar){ PLAN=sp; } else { await metaSet("plan",PLAN); }
+    PLAN.form=Object.assign(clone(DEFAULT_PLAN.form),PLAN.form||{});
+    renderList(); renderDetail();
+  }catch(e){ if(e.message!=="auth") toast(e.message); }
+}
+
+/* ---------- فرم عمومی ---------- */
+async function publicForm(){
+  document.body.dataset.mode="form"; const el=$("#pub");
+  const msg=(t,m)=>el.innerHTML=`<div class="pcard"><div class="phero"><h1>${t}</h1></div><p class="pmsg">${m}</p></div>`;
+  let cfg; try{ cfg=await api("GET","/api/public-config"); }catch(e){ return msg("خطا در اتصال",esc(e.message)); }
+  if(!cfg.plan) return msg("فرم هنوز آماده نیست","لطفاً کمی بعد دوباره سر بزنید.");
+  const D=DEFAULT_PLAN.form, F=Object.assign({},D,cfg.form||{}), st={level:"rabet",checks:{}};
+  const fld=(k,label,ph,mx)=>F[k]&&F[k].show?`<label>${label}${F[k].req?" *":""}<input id="p_${k}" inputmode="numeric" placeholder="${ph}" maxlength="${mx}" autocomplete="off"></label>`:"";
+  el.innerHTML=`<div class="pcard"><div class="phero"><div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#14583f" stroke-width="2.2" stroke-linecap="round"><path d="M5 19C5 10 10 5 20 4c0 10-5 15-14 15"/><path d="M5 19c3-5 6-8 10-10"/></svg></div><h1>${esc(F.title)}</h1><p>${esc(F.intro)}</p></div>
+  <form id="pf" novalidate>
+    <div class="row"><label>نام *<input class="fa" id="pFirst" autocomplete="given-name"></label><label>نام خانوادگی *<input class="fa" id="pLast" autocomplete="family-name"></label></div>
+    ${F.phone.show||F.nid.show?`<div class="row">${fld("phone","شماره تلفن","09123456789",11)}${fld("nid","کد ملی","",10)}</div>`:""}
+    ${fld("birth","تاریخ تولد (شمسی)","1385/04/22",10)}
+    <div class="lv"><label><input type="radio" name="plv" value="rabet" checked><span>رابط هستم</span></label><label><input type="radio" name="plv" value="sar"><span>سرگروه هستم</span></label></div>
+    <div id="pchecks"></div>
+    <input id="hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+    <button class="big" id="pSend" type="submit">ارسال اطلاعات</button><p id="pErr"></p>
+  </form></div>`;
+  const draw=()=>{ const gs=cfg.plan[st.level].groups;
+    $("#pchecks").innerHTML=gs.length?`<h3 class="ph">برنامه‌هایی که انجام داده‌اید را تیک بزنید</h3>`+gs.map(g=>`<div class="group" style="margin-top:12px"><h3>${esc(g.name)}</h3><div class="items">${g.items.map(i=>`<button type="button" class="it ${st.checks[i[0]]?"on":""}" data-c="${i[0]}"><span class="box"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span><span>${esc(i[1])}</span></button>`).join("")}</div></div>`).join(""):""; };
+  draw();
+  el.addEventListener("change",e=>{ if(e.target.name==="plv"){ st.level=e.target.value; draw(); } });
+  $("#pchecks").addEventListener("click",e=>{ const b=e.target.closest("[data-c]"); if(!b) return; const k=b.dataset.c; st.checks[k]=!st.checks[k]; b.classList.toggle("on",!!st.checks[k]); });
+  $("#pf").addEventListener("submit",async e=>{
+    e.preventDefault(); const err=$("#pErr"); err.textContent="";
+    el.querySelectorAll("input.bad").forEach(x=>x.classList.remove("bad"));
+    const fail=(id,m)=>{ err.textContent=m; const x=$("#"+id); if(x){ x.classList.add("bad"); x.focus(); } };
+    const v={first:$("#pFirst").value.trim(),last:$("#pLast").value.trim(),level:st.level,hp:$("#hp").value};
+    if(!v.first) return fail("pFirst","نام را وارد کنید");
+    if(!v.last) return fail("pLast","نام خانوادگی را وارد کنید");
+    const rules={phone:[/^09\d{9}$/,"شماره تلفن باید ۱۱ رقم و با ۰۹ شروع شود"],nid:[null,"کد ملی معتبر نیست"],birth:[/^1[2-4]\d\d\/(0?[1-9]|1[0-2])\/(0?[1-9]|[12]\d|3[01])$/,"تاریخ تولد را مثل ۱۳۸۵/۰۴/۲۲ بنویسید"]};
+    for(const k of ["phone","nid","birth"]){
+      if(!F[k].show) continue;
+      const x=en($("#p_"+k).value).trim().replace(/-/g,"/"); v[k]=x;
+      if(!x){ if(F[k].req) return fail("p_"+k,"این مورد را وارد کنید"); continue; }
+      if(k==="nid"?!nidOk(x):!rules[k][0].test(x)) return fail("p_"+k,rules[k][1]);
+    }
+    const ok=new Set(cfg.plan[st.level].groups.flatMap(g=>g.items.map(i=>i[0])));
+    v.checks=Object.fromEntries(Object.keys(st.checks).filter(k=>st.checks[k]&&ok.has(k)).map(k=>[k,true]));
+    const btn=$("#pSend"); btn.disabled=true;
+    try{
+      await api("POST","/api/submit",v);
+      el.innerHTML=`<div class="pcard"><div class="thanks"><div class="ok"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg></div><h2>اطلاعات شما ثبت شد</h2><p>ممنون از شما. اطلاعاتتان برای مدیر ارسال شد.</p><button class="big" onclick="location.reload()" style="max-width:260px">ثبت فرد دیگر</button></div></div>`;
+      leaves();
+    }catch(ex){ fail(ex.data&&ex.data.field||"",ex.message); btn.disabled=false; }
+  });
+}
+
+/* ---------- شروع ---------- */
+(function boot(){
+  addEventListener("hashchange",()=>location.reload());
+  const route=location.hash.replace(/^#\/?/,"").replace(/\/+$/,"");
+  if(route==="admin"){ document.body.dataset.mode="admin"; tok()?startAdmin():showLogin(); }
+  else if(route==="form") publicForm();
+  else location.hash="#/form";
+})();
+</script>
+</body>
+</html>
